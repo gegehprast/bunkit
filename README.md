@@ -1,4 +1,9 @@
-# BunKit
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/bunkit-lockup-dark.svg">
+    <img src=".github/images/bunkit-lockup-light.svg" alt="BunKit" width="404">
+  </picture>
+</h1>
 
 A production-ready starter monorepo template for building HTTP APIs and WebSocket backends with Bun, TypeScript, and PostgreSQL.
 
@@ -242,3 +247,7 @@ bun run frontend:build   # outputs to apps/frontend/dist/
 ```
 
 Deploy `apps/frontend/dist/` to any static host (Vercel, Netlify, Cloudflare Pages, etc.).
+
+## License
+
+[MIT](LICENSE). Third-party dependencies and their licenses are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
