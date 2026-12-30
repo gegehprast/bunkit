@@ -2,7 +2,7 @@ import { err, ok, type Result } from "@bunkit/result"
 import { createCorsMiddleware } from "./core/cors"
 import { createMiddlewareArgs, executeMiddlewareChain } from "./core/middleware"
 import { generateOpenApiSpec } from "./http/openapi/generator"
-import { handleRequest } from "./http/request-handler"
+import { handleRequest, reportError } from "./http/request-handler"
 import { createResponseBuilder } from "./http/response-builder"
 import { type RouteRegistry, routeRegistry } from "./http/route-registry"
 import {
@@ -185,7 +185,7 @@ export class Server implements IServer {
           close: wsHandlers.close,
         },
         error: (error: Error): Response => {
-          console.error("Server error:", error)
+          reportError(this.options, error)
           const headers: Record<string, string> = {
             "Content-Type": "application/json",
           }
