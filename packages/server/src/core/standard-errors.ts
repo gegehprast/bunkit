@@ -39,6 +39,7 @@ export const BadRequestErrorResponseSchema = ErrorResponseSchema.extend({
         message: z.string().meta({ description: "Validation error message" }),
       }),
     )
+    .optional()
     .meta({ description: "List of validation errors" }),
 }).meta({ description: "Bad Request Error Response" })
 
@@ -82,7 +83,7 @@ export const CommonErrorResponses = {
         example: {
           message: "Validation failed",
           code: ErrorCode.BAD_REQUEST,
-          details: [{ path: ["email"], message: "Invalid email format" }],
+          details: [{ field: "email", message: "Invalid email format" }],
         },
       },
     },

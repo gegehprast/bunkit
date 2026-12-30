@@ -319,6 +319,18 @@ const server = createServer({
 
 The server will reject requests with a body larger than this limit with a 400 Bad Request error. This is checked via the `Content-Length` header before parsing the body, preventing memory exhaustion attacks.
 
+### Unexpected Errors
+
+An exception that escapes a handler or middleware becomes a generic 500. Use `onError` to send it to your logger or error tracker (default: `console.error`):
+
+```typescript
+const server = createServer({
+  onError: (error, request) => logger.error("Unhandled error", { error, url: request?.url }),
+})
+```
+
+The exception message is only included in the response when `development: true`.
+
 ### OpenAPI Generation
 
 ```typescript
@@ -789,6 +801,7 @@ interface ServerOptions {
   cors?: CorsOptions              
   static?: Record<string, string>  // URL prefix -> directory path
   globalMiddlewares?: MiddlewareFn[]
+  onError?: (error: unknown, request?: Request) => void // Default: console.error
   openapi?: {
     title?: string
     version?: string

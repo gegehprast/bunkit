@@ -44,6 +44,11 @@ export interface ServerOptions {
   websocket?: WebSocketOptions
   /** Maximum request body size in bytes (default: 10MB) */
   maxRequestBodySize?: number
+  /**
+   * Called with every exception that escapes a route handler or middleware,
+   * just before the client gets a generic 500. Defaults to `console.error`.
+   */
+  onError?: (error: unknown, request?: Request) => void
 }
 
 /**

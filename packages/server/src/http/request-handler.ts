@@ -89,7 +89,7 @@ export async function handleRequest(
         badRequest(
           "Query validation failed",
           ErrorCode.BAD_REQUEST,
-          queryResult.error.issues,
+          toErrorDetails(queryResult.error.issues),
         ),
       )
     }
@@ -106,7 +106,7 @@ export async function handleRequest(
         badRequest(
           "Body validation failed",
           ErrorCode.BAD_REQUEST,
-          bodyValidationResult.error.issues,
+          toErrorDetails(bodyValidationResult.error.issues),
         ),
       )
     }
@@ -139,13 +139,20 @@ export async function handleRequest(
       })
       return response
     } catch (error) {
+      reportError(serverOptions, error, request)
       return createResponseWithCors(
         serverOptions,
         request,
         internalError(
           "Internal Server Error",
           ErrorCode.INTERNAL_ERROR,
-          error instanceof Error ? error.message : "Unknown error",
+          // Exception messages can carry SQL, paths or secrets, so clients
+          // only ever see them in development.
+          serverOptions.development
+            ? error instanceof Error
+              ? error.message
+              : "Unknown error"
+            : undefined,
         ),
       )
     }
@@ -174,6 +181,36 @@ export async function handleRequest(
 
   // No middlewares, execute handler directly
   return handlerFn()
+}
+
+/**
+ * Convert validation issues to the shape documented by
+ * `BadRequestErrorResponseSchema`
+ */
+function toErrorDetails(
+  issues: Array<{ path: string; message: string }>,
+): Array<{ field: string; message: string }> {
+  return issues.map(({ path, message }) => ({ field: path, message }))
+}
+
+/**
+ * Hand an unexpected exception to `onError`, or log it if none is configured
+ */
+export function reportError(
+  serverOptions: ServerOptions,
+  error: unknown,
+  request?: Request,
+): void {
+  if (!serverOptions.onError) {
+    console.error("Unhandled error in request:", error)
+    return
+  }
+
+  try {
+    serverOptions.onError(error, request)
+  } catch (hookError) {
+    console.error("onError hook threw:", hookError, "while handling:", error)
+  }
 }
 
 /**
