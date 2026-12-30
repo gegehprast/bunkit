@@ -207,6 +207,8 @@ describe("UserRepository", () => {
         throw new Error("Setup failed")
       }
 
+      // Timestamps have millisecond precision, so don't update in the same one
+      await Bun.sleep(5)
       const result = await userRepo.update(created.value.id, {
         name: "Updated Name",
       })
